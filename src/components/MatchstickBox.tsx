@@ -1,6 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from "react-native";
 
-import { Colors } from '@/theme/colors';
+import { Colors } from "@/theme/colors";
 
 const STICK_THICKNESS = 4;
 const HEAD_SIZE = 9;
@@ -35,14 +35,20 @@ export function MatchstickGroup({ count, size = 38 }: MatchstickGroupProps) {
               width: size,
               left: verticalLeft,
               top: verticalTop,
-              transform: [{ rotate: '90deg' }],
+              transform: [{ rotate: "90deg" }],
             },
-          ]}>
+          ]}
+        >
           <Stick length={size} />
         </View>
       )}
       {clamped >= 2 && (
-        <View style={[styles.stickWrapper, { width: size, height: STICK_THICKNESS, left: 0, top: 0 }]}>
+        <View
+          style={[
+            styles.stickWrapper,
+            { width: size, height: STICK_THICKNESS, left: 0, top: 0 },
+          ]}
+        >
           <Stick length={size} />
         </View>
       )}
@@ -54,9 +60,10 @@ export function MatchstickGroup({ count, size = 38 }: MatchstickGroupProps) {
               width: size,
               left: size - STICK_THICKNESS / 2 - size / 2,
               top: verticalTop,
-              transform: [{ rotate: '90deg' }],
+              transform: [{ rotate: "90deg" }],
             },
-          ]}>
+          ]}
+        >
           <Stick length={size} />
         </View>
       )}
@@ -70,7 +77,8 @@ export function MatchstickGroup({ count, size = 38 }: MatchstickGroupProps) {
               left: 0,
               top: size - STICK_THICKNESS,
             },
-          ]}>
+          ]}
+        >
           <Stick length={size} />
         </View>
       )}
@@ -82,9 +90,10 @@ export function MatchstickGroup({ count, size = 38 }: MatchstickGroupProps) {
               width: diagonal,
               left: (size - diagonal) / 2,
               top: verticalTop,
-              transform: [{ rotate: '-45deg' }],
+              transform: [{ rotate: "-45deg" }],
             },
-          ]}>
+          ]}
+        >
           <Stick length={diagonal} />
         </View>
       )}
@@ -123,7 +132,11 @@ interface MatchstickBoxProps {
   groupSize?: number;
 }
 
-export function MatchstickBox({ points, target = 30, groupSize = 38 }: MatchstickBoxProps) {
+export function MatchstickBox({
+  points,
+  target = 30,
+  groupSize = 38,
+}: MatchstickBoxProps) {
   const safePoints = Math.max(0, Math.min(target, Math.floor(points)));
 
   if (target === 15) {
@@ -151,30 +164,34 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   row: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 6,
     minHeight: 38,
   },
   group: {
-    position: 'relative',
+    position: "relative",
   },
   stickWrapper: {
-    position: 'absolute',
+    position: "absolute",
     height: STICK_THICKNESS,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   stick: {
-    position: 'relative',
-    justifyContent: 'center',
+    position: "relative",
+    justifyContent: "center",
   },
   stickBody: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     backgroundColor: Colors.wood,
     borderRadius: STICK_THICKNESS / 2,
   },
   stickHead: {
-    position: 'absolute',
+    position: "absolute",
     right: -1,
     top: (STICK_THICKNESS - HEAD_SIZE) / 2,
     width: HEAD_SIZE,
