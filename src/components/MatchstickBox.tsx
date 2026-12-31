@@ -1,11 +1,9 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from "react-native";
 
-import { Colors } from '@/theme/colors';
+import { Colors } from "@/theme/colors";
 
 const STICK_THICKNESS = 4;
 const HEAD_SIZE = 9;
-const SLOTS_PER_HALF = 3;
-const SLOT_GAP = 4;
 
 function Stick({ length }: { length: number }) {
   return (
@@ -29,12 +27,6 @@ export function MatchstickGroup({ count, size = 38 }: MatchstickGroupProps) {
 
   return (
     <View style={[styles.group, { width: size, height: size }]}>
-      <View
-        style={[
-          styles.slotGuide,
-          clamped === 0 ? styles.slotGuideEmpty : styles.slotGuidePartial,
-        ]}
-      />
       {clamped >= 1 && (
         <View
           style={[
@@ -43,15 +35,20 @@ export function MatchstickGroup({ count, size = 38 }: MatchstickGroupProps) {
               width: size,
               left: verticalLeft,
               top: verticalTop,
-              transform: [{ rotate: '90deg' }],
+              transform: [{ rotate: "90deg" }],
             },
-          ]}>
+          ]}
+        >
           <Stick length={size} />
         </View>
       )}
       {clamped >= 2 && (
         <View
-          style={[styles.stickWrapper, { width: size, height: STICK_THICKNESS, left: 0, top: 0 }]}>
+          style={[
+            styles.stickWrapper,
+            { width: size, height: STICK_THICKNESS, left: 0, top: 0 },
+          ]}
+        >
           <Stick length={size} />
         </View>
       )}
@@ -63,9 +60,10 @@ export function MatchstickGroup({ count, size = 38 }: MatchstickGroupProps) {
               width: size,
               left: size - STICK_THICKNESS / 2 - size / 2,
               top: verticalTop,
-              transform: [{ rotate: '90deg' }],
+              transform: [{ rotate: "90deg" }],
             },
-          ]}>
+          ]}
+        >
           <Stick length={size} />
         </View>
       )}
@@ -79,7 +77,8 @@ export function MatchstickGroup({ count, size = 38 }: MatchstickGroupProps) {
               left: 0,
               top: size - STICK_THICKNESS,
             },
-          ]}>
+          ]}
+        >
           <Stick length={size} />
         </View>
       )}
@@ -91,9 +90,10 @@ export function MatchstickGroup({ count, size = 38 }: MatchstickGroupProps) {
               width: diagonal,
               left: (size - diagonal) / 2,
               top: verticalTop,
-              transform: [{ rotate: '-45deg' }],
+              transform: [{ rotate: "-45deg" }],
             },
-          ]}>
+          ]}
+        >
           <Stick length={diagonal} />
         </View>
       )}
@@ -101,17 +101,23 @@ export function MatchstickGroup({ count, size = 38 }: MatchstickGroupProps) {
   );
 }
 
-function Tower({ points, groupSize }: { points: number; groupSize: number }) {
-  const safePoints = Math.max(0, Math.min(15, Math.floor(points)));
+interface MatchstickRowProps {
+  points: number;
+  groupSize?: number;
+}
+
+export function MatchstickRow({ points, groupSize = 38 }: MatchstickRowProps) {
+  const safePoints = Math.max(0, Math.min(30, Math.floor(points)));
+  const groupCount = Math.ceil(safePoints / 5);
 
   return (
-    <View style={styles.tower}>
-      {Array.from({ length: SLOTS_PER_HALF }, (_, slot) => {
-        const remaining = safePoints - slot * 5;
+    <View style={styles.row}>
+      {Array.from({ length: groupCount }, (_, index) => {
+        const remaining = safePoints - index * 5;
         return (
           <MatchstickGroup
-            key={slot}
-            count={Math.max(0, Math.min(5, remaining))}
+            key={index}
+            count={Math.min(5, remaining)}
             size={groupSize}
           />
         );
@@ -126,63 +132,57 @@ interface MatchstickBoxProps {
   groupSize?: number;
 }
 
-export function MatchstickBox({ points, target = 30, groupSize = 38 }: MatchstickBoxProps) {
+export function MatchstickBox({
+  points,
+  target = 30,
+  groupSize = 38,
+}: MatchstickBoxProps) {
   const safePoints = Math.max(0, Math.min(target, Math.floor(points)));
 
   if (target === 15) {
-    return <Tower points={safePoints} groupSize={groupSize} />;
+    return (
+      <View style={styles.container}>
+        <MatchstickRow points={safePoints} groupSize={groupSize} />
+      </View>
+    );
   }
 
   const malas = Math.min(15, safePoints);
   const buenas = Math.max(0, safePoints - 15);
 
   return (
-    <View style={styles.towerContainer}>
-      <Tower points={malas} groupSize={groupSize} />
-      <View style={styles.dashedDivider} />
-      <Tower points={buenas} groupSize={groupSize} />
+    <View style={styles.container}>
+      <MatchstickRow points={malas} groupSize={groupSize} />
+      <View style={styles.divider} />
+      <MatchstickRow points={buenas} groupSize={groupSize} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  towerContainer: {
-    alignItems: 'center',
+  container: {
+    gap: 8,
   },
-  tower: {
-    alignItems: 'center',
-    gap: SLOT_GAP,
+  row: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    minHeight: 38,
   },
   group: {
-    position: 'relative',
-  },
-  slotGuide: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderRadius: 4,
-  },
-  slotGuideEmpty: {
-    borderColor: 'rgba(198, 151, 73, 0.32)',
-  },
-  slotGuidePartial: {
-    borderColor: 'rgba(198, 151, 73, 0.10)',
+    position: "relative",
   },
   stickWrapper: {
-    position: 'absolute',
+    position: "absolute",
     height: STICK_THICKNESS,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   stick: {
-    position: 'relative',
-    justifyContent: 'center',
+    position: "relative",
+    justifyContent: "center",
   },
   stickBody: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     right: 0,
     bottom: 0,
@@ -191,20 +191,17 @@ const styles = StyleSheet.create({
     borderRadius: STICK_THICKNESS / 2,
   },
   stickHead: {
-    position: 'absolute',
+    position: "absolute",
     right: -1,
     top: (STICK_THICKNESS - HEAD_SIZE) / 2,
     width: HEAD_SIZE,
     height: HEAD_SIZE,
     borderRadius: HEAD_SIZE / 2,
-    backgroundColor: Colors.head,
+    backgroundColor: Colors.ember,
   },
-  dashedDivider: {
-    height: 0,
-    alignSelf: 'stretch',
-    marginVertical: 8,
-    borderTopWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: Colors.goldDim,
+  divider: {
+    height: 1,
+    backgroundColor: Colors.border,
+    opacity: 0.7,
   },
 });
