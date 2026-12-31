@@ -4,7 +4,7 @@ import { cardLabel } from '@/game/deck';
 import type { Card, CardSuit } from '@/game/types';
 import { Colors } from '@/theme/colors';
 
-type CardSize = 'small' | 'medium' | 'large';
+type CardSize = 'mini' | 'small' | 'medium' | 'large';
 
 const CARD_DIMENSIONS: Record<
   CardSize,
@@ -16,11 +16,13 @@ const CARD_DIMENSIONS: Record<
     rankFont: number;
     cornerIcon: number;
     centerIcon: number;
+    pipIcon: number;
   }
 > = {
-  small: { width: 50, height: 76, radius: 7, pad: 4, rankFont: 15, cornerIcon: 11, centerIcon: 26 },
-  medium: { width: 62, height: 94, radius: 8, pad: 5, rankFont: 18, cornerIcon: 14, centerIcon: 34 },
-  large: { width: 76, height: 114, radius: 10, pad: 6, rankFont: 22, cornerIcon: 17, centerIcon: 42 },
+  mini: { width: 36, height: 54, radius: 4, pad: 2, rankFont: 11, cornerIcon: 7, centerIcon: 15, pipIcon: 7 },
+  small: { width: 48, height: 74, radius: 6, pad: 3, rankFont: 15, cornerIcon: 10, centerIcon: 24, pipIcon: 10 },
+  medium: { width: 62, height: 94, radius: 8, pad: 4, rankFont: 19, cornerIcon: 12, centerIcon: 30, pipIcon: 13 },
+  large: { width: 78, height: 116, radius: 10, pad: 5, rankFont: 24, cornerIcon: 15, centerIcon: 40, pipIcon: 16 },
 };
 
 const SUIT_COLORS: Record<CardSuit, string> = {
@@ -28,6 +30,14 @@ const SUIT_COLORS: Record<CardSuit, string> = {
   basto: '#6B4423',
   oro: '#A97A1C',
   copa: '#A32620',
+};
+
+const PIP_ROWS: Record<number, number[]> = {
+  2: [1, 1],
+  3: [1, 1, 1],
+  4: [2, 2],
+  5: [2, 1, 2],
+  6: [2, 2, 2],
 };
 
 interface SuitIconProps {
@@ -44,10 +54,10 @@ function SuitIcon({ suit, size }: SuitIconProps) {
         <View
           style={{
             position: 'absolute',
-            left: size * 0.42,
-            top: 0,
-            width: size * 0.16,
-            height: size * 0.64,
+            left: size * 0.43,
+            top: size * 0.02,
+            width: size * 0.14,
+            height: size * 0.58,
             backgroundColor: color,
             borderTopLeftRadius: size * 0.08,
             borderTopRightRadius: size * 0.08,
@@ -56,10 +66,42 @@ function SuitIcon({ suit, size }: SuitIconProps) {
         <View
           style={{
             position: 'absolute',
-            left: size * 0.14,
+            left: size * 0.43,
+            top: 0,
+            width: size * 0.14,
+            height: size * 0.14,
+            backgroundColor: color,
+            transform: [{ rotate: '45deg' }],
+          }}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            left: size * 0.1,
             top: size * 0.56,
-            width: size * 0.72,
-            height: size * 0.13,
+            width: size * 0.8,
+            height: size * 0.12,
+            borderRadius: size * 0.06,
+            backgroundColor: color,
+          }}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            left: size * 0.42,
+            top: size * 0.66,
+            width: size * 0.16,
+            height: size * 0.22,
+            backgroundColor: color,
+          }}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            left: size * 0.32,
+            top: size * 0.86,
+            width: size * 0.36,
+            height: size * 0.1,
             borderRadius: size * 0.05,
             backgroundColor: color,
           }}
@@ -67,21 +109,9 @@ function SuitIcon({ suit, size }: SuitIconProps) {
         <View
           style={{
             position: 'absolute',
-            left: size * 0.41,
-            top: size * 0.67,
-            width: size * 0.18,
-            height: size * 0.24,
-            backgroundColor: color,
-            borderBottomLeftRadius: size * 0.06,
-            borderBottomRightRadius: size * 0.06,
-          }}
-        />
-        <View
-          style={{
-            position: 'absolute',
-            left: size * 0.34,
-            top: size * 0.88,
-            width: size * 0.32,
+            left: size * 0.42,
+            top: size * 0.92,
+            width: size * 0.16,
             height: size * 0.1,
             borderRadius: size * 0.05,
             backgroundColor: color,
@@ -97,35 +127,58 @@ function SuitIcon({ suit, size }: SuitIconProps) {
         <View
           style={{
             position: 'absolute',
-            left: size * 0.42,
-            top: size * 0.1,
-            width: size * 0.16,
-            height: size * 0.82,
-            borderRadius: size * 0.08,
-            backgroundColor: color,
-          }}
-        />
-        <View
-          style={{
-            position: 'absolute',
-            left: size * 0.3,
-            top: 0,
-            width: size * 0.4,
-            height: size * 0.4,
-            borderRadius: size * 0.2,
-            backgroundColor: color,
-          }}
-        />
-        <View
-          style={{
-            position: 'absolute',
-            left: size * 0.56,
-            top: size * 0.34,
-            width: size * 0.3,
-            height: size * 0.14,
+            left: size * 0.43,
+            top: size * 0.24,
+            width: size * 0.14,
+            height: size * 0.68,
             borderRadius: size * 0.07,
             backgroundColor: color,
-            transform: [{ rotate: '-35deg' }],
+          }}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            left: size * 0.27,
+            top: size * 0.02,
+            width: size * 0.46,
+            height: size * 0.44,
+            borderRadius: size * 0.23,
+            backgroundColor: color,
+          }}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            left: size * 0.54,
+            top: size * 0.28,
+            width: size * 0.34,
+            height: size * 0.13,
+            borderRadius: size * 0.065,
+            backgroundColor: color,
+            transform: [{ rotate: '-38deg' }],
+          }}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            left: size * 0.08,
+            top: size * 0.42,
+            width: size * 0.26,
+            height: size * 0.12,
+            borderRadius: size * 0.06,
+            backgroundColor: color,
+            transform: [{ rotate: '32deg' }],
+          }}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            left: size * 0.38,
+            top: size * 0.86,
+            width: size * 0.24,
+            height: size * 0.12,
+            borderRadius: size * 0.06,
+            backgroundColor: color,
           }}
         />
       </View>
@@ -138,15 +191,26 @@ function SuitIcon({ suit, size }: SuitIconProps) {
         <View
           style={{
             position: 'absolute',
-            left: size * 0.16,
+            left: size * 0.12,
             top: size * 0.08,
-            width: size * 0.68,
-            height: size * 0.44,
+            width: size * 0.76,
+            height: size * 0.1,
+            borderRadius: size * 0.05,
             backgroundColor: color,
-            borderBottomLeftRadius: size * 0.3,
-            borderBottomRightRadius: size * 0.3,
-            borderTopLeftRadius: size * 0.06,
-            borderTopRightRadius: size * 0.06,
+          }}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            left: size * 0.17,
+            top: size * 0.12,
+            width: size * 0.66,
+            height: size * 0.4,
+            backgroundColor: color,
+            borderBottomLeftRadius: size * 0.33,
+            borderBottomRightRadius: size * 0.33,
+            borderTopLeftRadius: size * 0.04,
+            borderTopRightRadius: size * 0.04,
           }}
         />
         <View
@@ -155,29 +219,29 @@ function SuitIcon({ suit, size }: SuitIconProps) {
             left: size * 0.44,
             top: size * 0.48,
             width: size * 0.12,
-            height: size * 0.28,
+            height: size * 0.26,
             backgroundColor: color,
           }}
         />
         <View
           style={{
             position: 'absolute',
-            left: size * 0.24,
+            left: size * 0.3,
+            top: size * 0.52,
+            width: size * 0.4,
+            height: size * 0.09,
+            borderRadius: size * 0.045,
+            backgroundColor: color,
+          }}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            left: size * 0.18,
             top: size * 0.76,
-            width: size * 0.52,
-            height: size * 0.12,
-            borderRadius: size * 0.06,
-            backgroundColor: color,
-          }}
-        />
-        <View
-          style={{
-            position: 'absolute',
-            left: size * 0.14,
-            top: size * 0.04,
-            width: size * 0.72,
-            height: size * 0.1,
-            borderRadius: size * 0.05,
+            width: size * 0.64,
+            height: size * 0.14,
+            borderRadius: size * 0.07,
             backgroundColor: color,
           }}
         />
@@ -189,33 +253,113 @@ function SuitIcon({ suit, size }: SuitIconProps) {
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <View
         style={{
-          width: size * 0.8,
-          height: size * 0.8,
-          borderRadius: size * 0.4,
+          width: size * 0.88,
+          height: size * 0.88,
+          borderRadius: size * 0.44,
           backgroundColor: color,
           alignItems: 'center',
           justifyContent: 'center',
         }}>
         <View
           style={{
-            width: size * 0.56,
-            height: size * 0.56,
-            borderRadius: size * 0.28,
+            width: size * 0.68,
+            height: size * 0.68,
+            borderRadius: size * 0.34,
             borderWidth: Math.max(1, size * 0.05),
-            borderColor: '#F6E3BC',
+            borderColor: '#F8E9C9',
             alignItems: 'center',
             justifyContent: 'center',
           }}>
           <View
             style={{
-              width: size * 0.2,
-              height: size * 0.2,
-              borderRadius: size * 0.1,
-              backgroundColor: '#F6E3BC',
+              width: size * 0.26,
+              height: size * 0.26,
+              borderRadius: size * 0.13,
+              backgroundColor: '#F8E9C9',
             }}
           />
         </View>
       </View>
+      <View
+        style={{
+          position: 'absolute',
+          top: size * 0.08,
+          left: size * 0.42,
+          width: size * 0.16,
+          height: size * 0.08,
+          borderRadius: size * 0.04,
+          backgroundColor: 'rgba(255, 244, 214, 0.35)',
+        }}
+      />
+    </View>
+  );
+}
+
+function PipField({
+  suit,
+  rows,
+  pipSize,
+  pad,
+}: {
+  suit: CardSuit;
+  rows: number[];
+  pipSize: number;
+  pad: number;
+}) {
+  const gap = Math.max(1, Math.round(pipSize * 0.22));
+  return (
+    <View
+      style={[
+        styles.pipField,
+        { paddingHorizontal: pad + 1, paddingVertical: pad + 4 },
+      ]}>
+      {rows.map((count, rowIndex) => (
+        <View key={rowIndex} style={[styles.pipRow, { gap }]}>
+          {Array.from({ length: count }, (_, index) => (
+            <SuitIcon key={index} suit={suit} size={pipSize} />
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function CourtFigure({
+  suit,
+  rank,
+  iconSize,
+  rankFont,
+  pad,
+}: {
+  suit: CardSuit;
+  rank: number;
+  iconSize: number;
+  rankFont: number;
+  pad: number;
+}) {
+  const color = SUIT_COLORS[suit];
+  const marks = Math.max(1, Math.min(3, rank - 9));
+  const markSize = Math.max(3, Math.round(iconSize * 0.17));
+
+  return (
+    <View style={[styles.courtPanel, { borderColor: color, padding: pad }]}>
+      <View style={styles.courtCrown}>
+        {Array.from({ length: marks }, (_, index) => (
+          <View
+            key={index}
+            style={{
+              width: markSize,
+              height: markSize,
+              backgroundColor: color,
+              transform: [{ rotate: '45deg' }],
+            }}
+          />
+        ))}
+      </View>
+      <SuitIcon suit={suit} size={Math.round(iconSize * 0.74)} />
+      <Text style={[styles.courtRank, { color, fontSize: Math.round(rankFont * 0.68) }]}>
+        {rank}
+      </Text>
     </View>
   );
 }
@@ -252,6 +396,7 @@ export function PlayingCard({
             width: dims.width,
             height: dims.height,
             borderRadius: dims.radius,
+            padding: dims.pad,
           },
           disabled && styles.disabled,
           style,
@@ -261,15 +406,34 @@ export function PlayingCard({
             styles.backInner,
             { borderRadius: Math.max(2, dims.radius - 3) },
           ]}>
-          <View style={styles.backDiamond} />
           <View style={[styles.backLine, styles.backLineVertical]} />
           <View style={[styles.backLine, styles.backLineHorizontal]} />
+          <View style={styles.backDiamond} />
+          <View style={[styles.backDiamond, styles.backDiamondInner]} />
+          <View style={[styles.backCornerDot, styles.backCornerTopLeft]} />
+          <View style={[styles.backCornerDot, styles.backCornerBottomRight]} />
         </View>
       </View>
     );
   }
 
   const suitColor = SUIT_COLORS[card.suit];
+  const isHonor = card.rank === 1 || card.rank === 7;
+  const isCourt = card.rank >= 10;
+  const isPip = card.rank >= 2 && card.rank <= 6;
+
+  const cornerIndex = (
+    <View style={styles.corner}>
+      <Text
+        style={[
+          styles.rank,
+          { color: suitColor, fontSize: dims.rankFont, lineHeight: dims.rankFont + 1 },
+        ]}>
+        {card.rank}
+      </Text>
+      <SuitIcon suit={card.suit} size={dims.cornerIcon} />
+    </View>
+  );
 
   return (
     <Pressable
@@ -287,37 +451,87 @@ export function PlayingCard({
           borderRadius: dims.radius,
           padding: dims.pad,
         },
+        isHonor && styles.cardHonor,
         selected && styles.selected,
         disabled && styles.disabled,
         pressed && !disabled && styles.pressed,
         style,
       ]}>
-      <View style={styles.faceFrame}>
-        <View style={styles.corner}>
-          <Text
-            style={[
-              styles.rank,
-              { color: suitColor, fontSize: dims.rankFont, lineHeight: dims.rankFont + 2 },
-            ]}>
-            {card.rank}
-          </Text>
-          <SuitIcon suit={card.suit} size={dims.cornerIcon} />
+      <View
+        style={[
+          styles.faceFrame,
+          isHonor && styles.faceFrameHonor,
+          { borderRadius: Math.max(2, dims.radius - 3) },
+        ]}>
+        <View
+          pointerEvents="none"
+          style={[
+            styles.innerLine,
+            { borderRadius: Math.max(2, dims.radius - 5) },
+          ]}
+        />
+
+        {cornerIndex}
+
+        <View style={styles.centerArea}>
+          {isPip && (
+            <PipField
+              suit={card.suit}
+              rows={PIP_ROWS[card.rank] ?? []}
+              pipSize={dims.pipIcon}
+              pad={dims.pad}
+            />
+          )}
+
+          {isCourt && (
+            <CourtFigure
+              suit={card.suit}
+              rank={card.rank}
+              iconSize={dims.centerIcon}
+              rankFont={dims.rankFont}
+              pad={dims.pad}
+            />
+          )}
+
+          {isHonor && (
+            <View style={styles.honorContent}>
+              <View
+                style={[
+                  styles.honorDiamond,
+                  {
+                    width: dims.centerIcon * 1.25,
+                    height: dims.centerIcon * 1.25,
+                    borderColor: suitColor,
+                  },
+                ]}
+              />
+              <View
+                style={[
+                  styles.honorDiamondSmall,
+                  {
+                    width: dims.centerIcon * 0.92,
+                    height: dims.centerIcon * 0.92,
+                    borderColor: Colors.gold,
+                  },
+                ]}
+              />
+              <SuitIcon suit={card.suit} size={dims.centerIcon} />
+              {size !== 'mini' && (
+                <View style={styles.honorRibbon}>
+                  <Text
+                    style={[
+                      styles.honorRibbonText,
+                      { fontSize: Math.max(6, Math.round(dims.rankFont * 0.32)) },
+                    ]}>
+                    {card.rank === 1 ? 'ANCHO' : 'SIETE'}
+                  </Text>
+                </View>
+              )}
+            </View>
+          )}
         </View>
 
-        <View style={styles.centerIcon}>
-          <SuitIcon suit={card.suit} size={dims.centerIcon} />
-        </View>
-
-        <View style={[styles.corner, styles.cornerBottom]}>
-          <Text
-            style={[
-              styles.rank,
-              { color: suitColor, fontSize: dims.rankFont, lineHeight: dims.rankFont + 2 },
-            ]}>
-            {card.rank}
-          </Text>
-          <SuitIcon suit={card.suit} size={dims.cornerIcon} />
-        </View>
+        <View style={[styles.corner, styles.cornerBottom]}>{cornerIndex}</View>
       </View>
     </Pressable>
   );
@@ -329,21 +543,40 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   cardFace: {
-    backgroundColor: '#F1E3C7',
-    borderColor: Colors.goldDim,
+    backgroundColor: '#F4E6C8',
+    borderColor: '#9A6B38',
+  },
+  cardHonor: {
+    borderColor: Colors.gold,
+    borderWidth: 1.5,
   },
   faceFrame: {
     flex: 1,
     position: 'relative',
     borderWidth: 1,
-    borderColor: 'rgba(140, 98, 57, 0.45)',
-    borderRadius: 4,
+    borderColor: 'rgba(120, 82, 40, 0.5)',
+    backgroundColor: '#F9EFDB',
+    overflow: 'hidden',
+  },
+  faceFrameHonor: {
+    borderColor: 'rgba(198, 151, 73, 0.85)',
+    backgroundColor: '#F8E7C2',
+  },
+  innerLine: {
+    position: 'absolute',
+    top: 2,
+    right: 2,
+    bottom: 2,
+    left: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(160, 110, 50, 0.28)',
   },
   corner: {
     position: 'absolute',
     top: 2,
     left: 3,
     alignItems: 'center',
+    zIndex: 3,
   },
   cornerBottom: {
     top: undefined,
@@ -353,17 +586,75 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '180deg' }],
   },
   rank: {
-    fontWeight: '800',
+    fontWeight: '900',
   },
-  centerIcon: {
+  centerArea: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  pipField: {
+    flex: 1,
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+  },
+  pipRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  courtPanel: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderRadius: 4,
+    backgroundColor: 'rgba(255, 246, 224, 0.55)',
+    gap: 1,
+    paddingHorizontal: 2,
+    marginHorizontal: 3,
+  },
+  courtCrown: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    marginBottom: 1,
+  },
+  courtRank: {
+    fontWeight: '900',
+    lineHeight: undefined,
+  },
+  honorContent: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  honorDiamond: {
+    position: 'absolute',
+    borderWidth: 1,
+    opacity: 0.32,
+    transform: [{ rotate: '45deg' }],
+  },
+  honorDiamondSmall: {
+    position: 'absolute',
+    borderWidth: 1,
+    opacity: 0.5,
+    transform: [{ rotate: '45deg' }],
+  },
+  honorRibbon: {
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 3,
+    backgroundColor: Colors.gold,
+  },
+  honorRibbonText: {
+    color: Colors.woodDark,
+    fontWeight: '900',
+    letterSpacing: 0.4,
+  },
   cardBack: {
-    backgroundColor: '#1E140D',
+    backgroundColor: '#3A1410',
     borderColor: Colors.goldDim,
-    padding: 4,
   },
   backInner: {
     flex: 1,
@@ -380,10 +671,17 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '45deg' }],
     opacity: 0.85,
   },
+  backDiamondInner: {
+    position: 'absolute',
+    width: 5,
+    height: 5,
+    backgroundColor: '#3A1410',
+    opacity: 0.9,
+  },
   backLine: {
     position: 'absolute',
     backgroundColor: Colors.goldDim,
-    opacity: 0.5,
+    opacity: 0.45,
   },
   backLineVertical: {
     top: 0,
@@ -397,15 +695,30 @@ const styles = StyleSheet.create({
     top: '50%',
     height: 1,
   },
+  backCornerDot: {
+    position: 'absolute',
+    width: 4,
+    height: 4,
+    backgroundColor: Colors.gold,
+    transform: [{ rotate: '45deg' }],
+    opacity: 0.7,
+  },
+  backCornerTopLeft: {
+    top: 4,
+    left: 4,
+  },
+  backCornerBottomRight: {
+    bottom: 4,
+    right: 4,
+  },
   selected: {
     borderColor: Colors.gold,
     borderWidth: 2,
   },
   disabled: {
-    opacity: 0.45,
+    opacity: 0.62,
   },
   pressed: {
-    opacity: 0.75,
-    transform: [{ translateY: -4 }],
+    opacity: 0.82,
   },
 });

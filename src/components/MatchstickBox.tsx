@@ -4,12 +4,32 @@ import { Colors } from "@/theme/colors";
 
 const STICK_THICKNESS = 4;
 const HEAD_SIZE = 9;
+const GROUP_GAP = 6;
 
-function Stick({ length }: { length: number }) {
+function Stick({
+  length,
+  thickness,
+  headSize,
+}: {
+  length: number;
+  thickness: number;
+  headSize: number;
+}) {
   return (
-    <View style={[styles.stick, { width: length, height: STICK_THICKNESS }]}>
-      <View style={styles.stickBody} />
-      <View style={styles.stickHead} />
+    <View style={[styles.stick, { width: length, height: thickness }]}>
+      <View style={[styles.stickBody, { borderRadius: thickness / 2 }]} />
+      <View
+        style={[
+          styles.stickHead,
+          {
+            right: -1,
+            top: (thickness - headSize) / 2,
+            width: headSize,
+            height: headSize,
+            borderRadius: headSize / 2,
+          },
+        ]}
+      />
     </View>
   );
 }
@@ -17,13 +37,21 @@ function Stick({ length }: { length: number }) {
 interface MatchstickGroupProps {
   count: number;
   size?: number;
+  thickness?: number;
+  headSize?: number;
 }
 
-export function MatchstickGroup({ count, size = 38 }: MatchstickGroupProps) {
+export function MatchstickGroup({
+  count,
+  size = 38,
+  thickness = STICK_THICKNESS,
+  headSize = HEAD_SIZE,
+}: MatchstickGroupProps) {
   const clamped = Math.max(0, Math.min(5, count));
   const diagonal = Math.sqrt(2) * size;
-  const verticalLeft = STICK_THICKNESS / 2 - size / 2;
-  const verticalTop = (size - STICK_THICKNESS) / 2;
+  const verticalLeft = thickness / 2 - size / 2;
+  const verticalTop = (size - thickness) / 2;
+  const wrapperBase = { width: size, height: thickness };
 
   return (
     <View style={[styles.group, { width: size, height: size }]}>
@@ -31,61 +59,59 @@ export function MatchstickGroup({ count, size = 38 }: MatchstickGroupProps) {
         <View
           style={[
             styles.stickWrapper,
+            wrapperBase,
             {
-              width: size,
               left: verticalLeft,
               top: verticalTop,
               transform: [{ rotate: "90deg" }],
             },
           ]}
         >
-          <Stick length={size} />
+          <Stick length={size} thickness={thickness} headSize={headSize} />
         </View>
       )}
       {clamped >= 2 && (
         <View
           style={[
             styles.stickWrapper,
-            { width: size, height: STICK_THICKNESS, left: 0, top: 0 },
+            wrapperBase,
+            { left: 0, top: 0 },
           ]}
         >
-          <Stick length={size} />
+          <Stick length={size} thickness={thickness} headSize={headSize} />
         </View>
       )}
       {clamped >= 3 && (
         <View
           style={[
             styles.stickWrapper,
+            wrapperBase,
             {
-              width: size,
-              left: size - STICK_THICKNESS / 2 - size / 2,
+              left: size - thickness / 2 - size / 2,
               top: verticalTop,
               transform: [{ rotate: "90deg" }],
             },
           ]}
         >
-          <Stick length={size} />
+          <Stick length={size} thickness={thickness} headSize={headSize} />
         </View>
       )}
       {clamped >= 4 && (
         <View
           style={[
             styles.stickWrapper,
-            {
-              width: size,
-              height: STICK_THICKNESS,
-              left: 0,
-              top: size - STICK_THICKNESS,
-            },
+            wrapperBase,
+            { left: 0, top: size - thickness },
           ]}
         >
-          <Stick length={size} />
+          <Stick length={size} thickness={thickness} headSize={headSize} />
         </View>
       )}
       {clamped >= 5 && (
         <View
           style={[
             styles.stickWrapper,
+            wrapperBase,
             {
               width: diagonal,
               left: (size - diagonal) / 2,
@@ -94,7 +120,7 @@ export function MatchstickGroup({ count, size = 38 }: MatchstickGroupProps) {
             },
           ]}
         >
-          <Stick length={diagonal} />
+          <Stick length={diagonal} thickness={thickness} headSize={headSize} />
         </View>
       )}
     </View>
@@ -162,12 +188,17 @@ export function MatchstickBox({
 const styles = StyleSheet.create({
   container: {
     gap: 8,
+    alignItems: "center",
   },
   row: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 6,
+    justifyContent: "center",
+    alignContent: "center",
+    alignItems: "center",
+    gap: GROUP_GAP,
     minHeight: 38,
+    maxWidth: "100%",
   },
   group: {
     position: "relative",
@@ -201,6 +232,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
+    alignSelf: "stretch",
     backgroundColor: Colors.border,
     opacity: 0.7,
   },

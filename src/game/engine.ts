@@ -187,6 +187,7 @@ export function startNextHand(state: GameState, rng: () => number = Math.random)
 export function isEnvidoOpen(state: GameState): boolean {
   return (
     state.status === 'playing' &&
+    state.pendingCall === null &&
     !state.envido.resolved &&
     state.tricks.length === 0 &&
     state.currentTrick.length < 2 &&
@@ -243,6 +244,7 @@ export function callEnvido(
   }
 
   if (!isEnvidoOpen(state)) return state;
+  if (state.turn !== player) return state;
 
   const stake =
     type === 'envido' ? 2 : type === 'realEnvido' ? 3 : faltaEnvidoPoints(state);
@@ -309,6 +311,8 @@ export function callTruco(
 
     return state;
   }
+
+  if (state.turn !== player) return state;
 
   if (type === 'truco') {
     if (state.truco.level !== 0) return state;
@@ -394,12 +398,14 @@ export function respondQuiero(state: GameState, player: PlayerId): GameState {
       ...state,
       scores,
       pendingCall: null,
+      currentTrick: matchWon ? [] : state.currentTrick,
       envido: { ...state.envido, resolved: true },
       envidoResult,
       handEndReason: matchWon ? 'envido' : null,
       status: matchWon ? 'matchWon' : 'playing',
       matchWinner: matchWon ? winner : null,
       handWinner: matchWon ? winner : null,
+      turn: matchWon ? winner : state.turn,
       lastEvent: {
         kind: matchWon ? 'match' : 'envido',
         message: `${playerName(player)} dice Quiero. ${playerName(winner)} suma ${points} de envido.${
@@ -443,12 +449,14 @@ export function respondNoQuiero(state: GameState, player: PlayerId): GameState {
       ...state,
       scores,
       pendingCall: null,
+      currentTrick: matchWon ? [] : state.currentTrick,
       envido: { ...state.envido, resolved: true },
       envidoResult: null,
       handEndReason: matchWon ? 'envido' : null,
       status: matchWon ? 'matchWon' : 'playing',
       matchWinner: matchWon ? caller : null,
       handWinner: matchWon ? caller : null,
+      turn: matchWon ? caller : state.turn,
       lastEvent: {
         kind: matchWon ? 'match' : 'envido',
         message: `${playerName(player)} dice No quiero. ${playerName(caller)} suma ${points} de envido.${
@@ -466,11 +474,13 @@ export function respondNoQuiero(state: GameState, player: PlayerId): GameState {
     ...state,
     scores,
     pendingCall: null,
+    currentTrick: [],
     envidoResult: null,
     handEndReason: 'noQuiero',
     status: matchWon ? 'matchWon' : 'handWon',
     handWinner: caller,
     matchWinner: matchWon ? caller : null,
+    turn: caller,
     lastEvent: {
       kind: matchWon ? 'match' : 'hand',
       message: `${playerName(player)} dice No quiero. ${playerName(caller)} suma ${points}.${
@@ -536,11 +546,13 @@ function endHandWithPoints(
     ...state,
     scores,
     pendingCall: null,
+    currentTrick: [],
     envidoResult: null,
     handEndReason: 'mazo',
     status: matchWon ? 'matchWon' : 'handWon',
     handWinner: winner,
     matchWinner: matchWon ? winner : null,
+    turn: winner,
     lastEvent: {
       kind: matchWon ? 'match' : 'hand',
       message: `${detail} ${playerName(winner)} suma ${points}.${
@@ -558,27 +570,24 @@ export function determineHandWinner(
 ): PlayerId | null {
   if (tricks.length < 2) return null;
 
-  const first = tricks[0];
-  const second = tricks[1];
-  const firstWinner = first.winner;
-  const secondWinner = second.winner;
+  const firstWinner = tricks[0].winner;
+  const secondWinner = tricks[1].winner;
 
   if (firstWinner !== 'parda' && secondWinner !== 'parda') {
     if (firstWinner === secondWinner) return firstWinner;
-  } else if (firstWinner !== 'parda') {
-    return firstWinner;
-  } else if (secondWinner !== 'parda') {
+  } else if (firstWinner === 'parda' && secondWinner !== 'parda') {
     return secondWinner;
+  } else if (firstWinner !== 'parda' && secondWinner === 'parda') {
+    return firstWinner;
   }
 
   if (tricks.length < 3) return null;
 
-  const third = tricks[2];
-  if (firstWinner === 'parda') {
-    return third.winner !== 'parda' ? third.winner : mano;
-  }
-  if (third.winner === 'parda') return firstWinner;
-  return third.winner;
+  const thirdWinner = tricks[2].winner;
+  if (thirdWinner !== 'parda') return thirdWinner;
+  if (firstWinner !== 'parda') return firstWinner;
+  if (secondWinner !== 'parda') return secondWinner;
+  return mano;
 }
 
 export function playCard(state: GameState, player: PlayerId, cardId: string): GameState {
@@ -639,6 +648,7 @@ export function playCard(state: GameState, player: PlayerId, cardId: string): Ga
       status: matchWon ? 'matchWon' : 'handWon',
       handWinner,
       matchWinner: matchWon ? handWinner : null,
+      turn: handWinner,
       lastEvent: {
         kind: matchWon ? 'match' : 'hand',
         message: `${trickMessage} ${playerName(handWinner)} gana la mano y suma ${points}.${
